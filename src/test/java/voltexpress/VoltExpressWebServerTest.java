@@ -10,6 +10,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.file.Path;
+import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -54,6 +55,18 @@ class VoltExpressWebServerTest {
             HttpResponse<String> bayar2 = client.send(bayarReq, HttpResponse.BodyHandlers.ofString());
             assertEquals(409, bayar2.statusCode());
             assertTrue(bayar2.body().contains("tidak dapat dibayar dua kali"));
+
+            // Buat reservasi baru -> selesaikan -> cek estimasi & aktual
+            String lusa = LocalDate.now().plusDays(2).toString();
+            HttpRequest buatReq = HttpRequest.newBuilder(URI.create(base + "/api/reservasi/buat"))
+                    .header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString(
+                            "{\"pelangganId\":\"PLG-001\",\"chargerId\":\"CHG-02\",\"kendaraanId\":\"KND-001\","
+                                    + "\"mulai\":\"" + lusa + "T09:00\",\"selesai\":\"" + lusa + "T10:00\",\"targetKwh\":\"15\"}"))
+                    .build();
+            HttpResponse<String> buatRes = client.send(buatReq, HttpResponse.BodyHandlers.ofString());
+            assertEquals(200, buatRes.statusCode());
+            assertTrue(buatRes.body().contains("RSV-005"));
         } finally {
             server.berhenti();
         }

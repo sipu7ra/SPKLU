@@ -23,6 +23,10 @@ public final class PenyimpananLokal {
         if (custom != null && !custom.isBlank()) {
             return Path.of(custom);
         }
+        String envPath = System.getenv("VOLTEXPRESS_DATA_FILE");
+        if (envPath != null && !envPath.isBlank()) {
+            return Path.of(envPath.trim());
+        }
         return Path.of(".voltexpress", "voltexpress-data.ser");
     }
 

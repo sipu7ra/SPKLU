@@ -49,23 +49,47 @@ public final class VoltExpressWebServer {
             .build();
 
     public VoltExpressWebServer(VoltExpressService service, int port) throws IOException {
+        this(service, defaultHost(), port);
+    }
+
+    public VoltExpressWebServer(VoltExpressService service, String host, int port) throws IOException {
         this.service = service;
-        this.server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
+        this.server = HttpServer.create(new InetSocketAddress(host, port), 0);
         this.server.setExecutor(Executors.newVirtualThreadPerTaskExecutor());
         daftarkanRute();
+    }
+
+    private static String defaultHost() {
+        String propHost = System.getProperty("voltexpress.host");
+        if (propHost != null && !propHost.isBlank()) {
+            return propHost.trim();
+        }
+        String envHost = System.getenv("HOST");
+        if (envHost != null && !envHost.isBlank()) {
+            return envHost.trim();
+        }
+        String envPort = System.getenv("PORT");
+        if (envPort != null && !envPort.isBlank()) {
+            return "0.0.0.0";
+        }
+        return "127.0.0.1";
     }
 
     public static void main(String[] args) throws IOException {
         int port = 8080;
         String propPort = System.getProperty("voltexpress.port");
+        String envPort = System.getenv("PORT");
         if (propPort != null && !propPort.isBlank()) {
             port = Integer.parseInt(propPort.trim());
         } else if (args.length > 0) {
             port = Integer.parseInt(args[0]);
+        } else if (envPort != null && !envPort.isBlank()) {
+            port = Integer.parseInt(envPort.trim());
         }
-        VoltExpressWebServer web = new VoltExpressWebServer(new VoltExpressService(), port);
+        String host = defaultHost();
+        VoltExpressWebServer web = new VoltExpressWebServer(new VoltExpressService(), host, port);
         web.mulai();
-        System.out.println("VoltExpress Localhost berjalan di http://localhost:" + web.getPort());
+        System.out.println("VoltExpress Web berjalan di http://" + host + ":" + web.getPort());
         System.out.println("Tekan Ctrl+C untuk menghentikan server.");
     }
 

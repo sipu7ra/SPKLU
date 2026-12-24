@@ -121,8 +121,9 @@ public final class HalamanStasiun extends ScrollPane {
         judulForm.getStyleClass().add("card-title");
 
         VBox ringkasCharger = new VBox(4);
-        ringkasCharger.setStyle("-fx-background-color: #F8FAFC; -fx-padding: 12; -fx-background-radius: 10;");
-        infoChargerTerpilih.setStyle("-fx-font-weight: 700; -fx-text-fill: #0F172A;");
+        ringkasCharger.getStyleClass().add("sub-card-box");
+        ringkasCharger.setStyle("-fx-padding: 12; -fx-background-radius: 10;");
+        infoChargerTerpilih.setStyle("-fx-font-weight: 700;");
         infoChargerTerpilih.setWrapText(true);
         tarifChargerTerpilih.getStyleClass().add("price-highlight");
         jadwalTerisiBox.setStyle("-fx-padding: 6 0 0 0;");
@@ -235,11 +236,17 @@ public final class HalamanStasiun extends ScrollPane {
     public void muatUlang() {
         susunResponsif();
         List<Kendaraan> kendaraan = nav.getService().daftarKendaraanPelanggan(nav.getPelangganAktif().getId());
+        Kendaraan sebelumnya = comboKendaraan.getValue();
         comboKendaraan.getItems().setAll(kendaraan);
-        if (!kendaraan.isEmpty() && comboKendaraan.getValue() == null) {
-            comboKendaraan.setValue(kendaraan.getFirst());
-        } else if (kendaraan.isEmpty()) {
+        if (kendaraan.isEmpty()) {
+            comboKendaraan.setValue(null);
             comboKendaraan.setPromptText("Belum ada kendaraan — tambahkan di menu Kendaraan");
+        } else {
+            Kendaraan cocok = sebelumnya == null ? null : kendaraan.stream()
+                    .filter(k -> k.getId().equals(sebelumnya.getId()))
+                    .findFirst()
+                    .orElse(null);
+            comboKendaraan.setValue(cocok != null ? cocok : kendaraan.getFirst());
         }
         renderStasiun();
     }
@@ -274,7 +281,7 @@ public final class HalamanStasiun extends ScrollPane {
             HBox atas = new HBox(10);
             atas.setAlignment(Pos.CENTER_LEFT);
             Label nama = new Label(st.getNama());
-            nama.setStyle("-fx-font-weight: 800; -fx-font-size: 14.5px; -fx-text-fill: #0F172A;");
+            nama.setStyle("-fx-font-weight: 800; -fx-font-size: 14.5px;");
             HBox.setHgrow(nama, Priority.ALWAYS);
             nama.setMaxWidth(Double.MAX_VALUE);
             StatusBadge badge = new StatusBadge(

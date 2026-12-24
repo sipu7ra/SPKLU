@@ -123,9 +123,8 @@ public final class HalamanKendaraan extends ScrollPane {
         for (Kendaraan k : daftar) {
             HBox card = new HBox(12);
             card.setAlignment(Pos.CENTER_LEFT);
-            card.setStyle(
-                    "-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; "
-                            + "-fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 14;");
+            card.getStyleClass().add("sub-card-box");
+            card.setStyle("-fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 14;");
 
             HBox ikonBox = new HBox(IkonSvg.mobil(Color.web("#059669"), 0.9));
             ikonBox.setAlignment(Pos.CENTER);

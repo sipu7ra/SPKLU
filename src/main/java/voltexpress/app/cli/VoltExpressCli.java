@@ -240,7 +240,7 @@ public final class VoltExpressCli {
     private void alurBuatReservasi() {
         List<Kendaraan> kendaraanList = service.daftarKendaraanPelanggan(pelangganAktif.getId());
         if (kendaraanList.isEmpty()) {
-            out.println("  [!] Anda belum memiliki kendaraan. Tambahkan kendaraan terlebih dahulu di menu 6.");
+            out.println("  [!] Anda belum memiliki kendaraan. Tambahkan kendaraan terlebih dahulu di menu 7.");
             return;
         }
         out.println("\n=== BUAT RESERVASI SLOT ===");
@@ -410,7 +410,7 @@ public final class VoltExpressCli {
                     FormatUtils.kwh(t.getEnergiKwh()),
                     FormatUtils.rupiah(t.getTarifPerKwh()),
                     p.getStatus().getLabel(),
-                    p.isLunas() ? " via " + p.getMetode() + " pada " + FormatUtils.waktu(p.getWaktu()) : "");
+                    p.isLunas() ? " via " + p.getMetode().getLabel() + " pada " + FormatUtils.waktu(p.getWaktu()) : "");
         }
         int idx = input.bacaPilihan("Pilih nomor transaksi untuk Simulasi Pembayaran (0 = kembali): ", 0, riwayat.size());
         if (idx == 0) {

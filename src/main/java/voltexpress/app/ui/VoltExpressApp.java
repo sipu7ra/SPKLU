@@ -389,6 +389,10 @@ public final class VoltExpressApp extends Application implements NavigasiContext
         comboPelangganMobile.setDisable(modeAdmin);
         labelMobileAkun.setText(modeAdmin ? "Admin: " + adminAktif.getNama() : pelangganAktif.getNama());
         perbaruiMenuSidebar();
+        BorderPane areaTengah = (BorderPane) root.getCenter();
+        if (areaTengah != null) {
+            areaTengah.setBottom((modeAndroidAktif && !modeAdmin) ? bottomNav : null);
+        }
         bukaHalaman(modeAdmin ? Halaman.ADMIN : Halaman.BERANDA);
     }
 
@@ -609,6 +613,7 @@ public final class VoltExpressApp extends Application implements NavigasiContext
 
     @Override
     public void tampilkanNotifikasi(String pesan, boolean sukses) {
+        perbaruiBadgeTagihan();
         labelNotifikasi.setText(pesan);
         if (sukses) {
             labelNotifikasi.setStyle(

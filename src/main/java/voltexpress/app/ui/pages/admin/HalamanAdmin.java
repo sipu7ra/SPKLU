@@ -172,8 +172,8 @@ public final class HalamanAdmin extends ScrollPane {
 
             HBox baris = new HBox(12);
             baris.setAlignment(Pos.CENTER_LEFT);
-            baris.setStyle("-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; "
-                    + "-fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 12 14 12 14;");
+            baris.getStyleClass().add("sub-card-box");
+            baris.setStyle("-fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 12 14 12 14;");
 
             VBox info = new VBox(2);
             HBox.setHgrow(info, Priority.ALWAYS);
@@ -209,8 +209,8 @@ public final class HalamanAdmin extends ScrollPane {
             StasiunSPKLU st = nav.getService().cariStasiun(c.getStasiunId());
             HBox baris = new HBox(12);
             baris.setAlignment(Pos.CENTER_LEFT);
-            baris.setStyle("-fx-background-color: #F8FAFC; -fx-border-color: #E2E8F0; "
-                    + "-fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 12 14 12 14;");
+            baris.getStyleClass().add("sub-card-box");
+            baris.setStyle("-fx-border-radius: 10; -fx-background-radius: 10; -fx-padding: 12 14 12 14;");
 
             VBox info = new VBox(4);
             HBox.setHgrow(info, Priority.ALWAYS);
@@ -244,7 +244,8 @@ public final class HalamanAdmin extends ScrollPane {
         for (RingkasanReservasi rr : semuaRes) {
             HBox row = new HBox(10);
             row.setAlignment(Pos.CENTER_LEFT);
-            row.setStyle("-fx-padding: 8 10 8 10; -fx-background-color: #F8FAFC; -fx-background-radius: 8;");
+            row.getStyleClass().add("sub-card-box");
+            row.setStyle("-fx-padding: 8 10 8 10; -fx-background-radius: 8; -fx-border-radius: 8;");
             Label info = new Label(
                     rr.reservasi().getId()
                             + " • " + (rr.stasiun() == null ? "-" : rr.stasiun().getNama())

@@ -407,7 +407,9 @@ function renderStasiun(container) {
     state.chargerId = firstOp.id;
   }
   const chSel = chargers.find(c => c.id === state.chargerId);
-  const besok = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const dBesok = new Date();
+  dBesok.setDate(dBesok.getDate() + 1);
+  const besok = `${dBesok.getFullYear()}-${String(dBesok.getMonth() + 1).padStart(2, '0')}-${String(dBesok.getDate()).padStart(2, '0')}`;
 
   container.innerHTML = `
     <div class="split-2">
@@ -473,7 +475,17 @@ function renderStasiun(container) {
       </div>
     </div>`;
 
-  el('cariStInput').addEventListener('input', (e) => { state.cariStasiun = e.target.value; renderPage(); });
+  const inpCari = el('cariStInput');
+  inpCari.addEventListener('input', (e) => {
+    const pos = e.target.selectionStart;
+    state.cariStasiun = e.target.value;
+    renderPage();
+    const baru = el('cariStInput');
+    if (baru) {
+      baru.focus();
+      if (pos != null) baru.setSelectionRange(pos, pos);
+    }
+  });
   const fokus = stasiunList.find(s => s.id === state.stasiunId);
   bangunPetaLeaflet('mapMini', stasiunList, state.stasiunId, {
     center: fokus ? [fokus.latitude, fokus.longitude] : null,
@@ -728,6 +740,17 @@ async function aksiBayarDariMenu(transaksiId, metode, total) {
   } catch (e) { showToast(e.message, true); }
 }
 
+function ubahCariTrx(inp) {
+  const pos = inp.selectionStart;
+  state.cariTrx = inp.value;
+  renderPage();
+  const baru = el('cariTrxInput');
+  if (baru) {
+    baru.focus();
+    if (pos != null) baru.setSelectionRange(pos, pos);
+  }
+}
+
 function renderRiwayat() {
   const q = state.cariTrx.toLowerCase();
   const list = state.data.transaksi.filter(t =>
@@ -736,7 +759,7 @@ function renderRiwayat() {
 
   return `
     <div class="row" style="justify-content:space-between;">
-      <input style="flex:1;min-width:200px;" placeholder="Cari stasiun, transaksi, mobil..." value="${esc(state.cariTrx)}" oninput="state.cariTrx=this.value;renderPage()" />
+      <input id="cariTrxInput" style="flex:1;min-width:200px;" placeholder="Cari stasiun, transaksi, mobil..." value="${esc(state.cariTrx)}" oninput="ubahCariTrx(this)" />
       <div class="chips-scroll">
         ${['SEMUA', 'BELUM_DIBAYAR', 'LUNAS'].map(st =>
           `<button class="chip ${state.filterTrx === st ? 'active' : ''}" onclick="state.filterTrx='${st}';renderPage()">${st === 'BELUM_DIBAYAR' ? 'BELUM DIBAYAR' : st}</button>`
@@ -773,8 +796,8 @@ function renderKendaraan() {
           <div class="sub-card">
             <div><b>${esc(k.merek)}</b> <span class="plate-tag">${esc(k.plat)}</span></div>
             <div class="row">
-              <button class="btn btn-secondary" onclick="state.editKendaraanId='${k.id}';renderPage()">Ubah</button>
-              <button class="btn btn-danger" onclick="aksiHapusKendaraan('${k.id}','${esc(k.label)}')">Hapus</button>
+              <button class="btn btn-secondary" onclick="state.editKendaraanId='${esc(k.id)}';renderPage()">Ubah</button>
+              <button class="btn btn-danger" onclick="aksiHapusKendaraan('${esc(k.id)}')">Hapus</button>
             </div>
           </div>`).join('') || '<div class="muted">Belum ada mobil.</div>'}
       </div>
@@ -800,7 +823,9 @@ async function aksiSimpanKendaraan() {
   } catch (e) { showToast(e.message, true); }
 }
 
-async function aksiHapusKendaraan(kendaraanId, label) {
+async function aksiHapusKendaraan(kendaraanId) {
+  const k = state.data.kendaraan.find(x => x.id === kendaraanId);
+  const label = k ? k.label : kendaraanId;
   if (!confirm(`Hapus ${label}?`)) return;
   try {
     const r = await api('/api/kendaraan/hapus', { pelangganId: state.pelangganId, kendaraanId });
@@ -831,7 +856,7 @@ function renderAdmin() {
       ${d.stasiun.map(st => `
         <div class="sub-card">
           <div><b>${esc(st.id)} • ${esc(st.nama)}</b><div class="muted">${esc(st.lokasi)}</div></div>
-          <button class="btn btn-secondary" onclick="aksiUbahStasiun('${st.id}','${esc(st.nama)}','${esc(st.lokasi)}')">Ubah</button>
+          <button class="btn btn-secondary" onclick="aksiUbahStasiun('${esc(st.id)}')">Ubah</button>
         </div>`).join('')}
     </div>
 
@@ -849,7 +874,7 @@ function renderAdmin() {
             <div class="muted">${esc(st ? st.nama : c.stasiunId)} • ${rp(c.tarifPerKwh)}/kWh</div>
           </div>
           <div class="row">
-            <button class="btn btn-secondary" onclick="aksiUbahCharger('${c.id}','${esc(c.jenis)}','${c.tarifPerKwh}','${c.status}')">Ubah</button>
+            <button class="btn btn-secondary" onclick="aksiUbahCharger('${esc(c.id)}')">Ubah</button>
             <button class="btn ${isOp ? 'btn-danger' : 'btn-primary'}" onclick="aksiToggleCharger('${c.id}','${isOp ? 'NONAKTIF' : 'OPERASIONAL'}')">${isOp ? 'Nonaktifkan' : 'Aktifkan'}</button>
           </div>
         </div>`;
@@ -871,10 +896,10 @@ async function aksiTambahStasiun() {
   catch (e) { showToast(e.message, true); }
 }
 
-async function aksiUbahStasiun(stasiunId, namaLama, lokLama) {
+async function aksiUbahStasiun(stasiunId) {
   const st = state.data.stasiun.find(x => x.id === stasiunId);
-  const nama = prompt('Nama SPKLU:', namaLama); if (!nama) return;
-  const lokasi = prompt('Alamat:', lokLama); if (!lokasi) return;
+  const nama = prompt('Nama SPKLU:', st ? st.nama : ''); if (!nama) return;
+  const lokasi = prompt('Alamat:', st ? st.lokasi : ''); if (!lokasi) return;
   const latIn = prompt('Latitude:', st ? String(st.latitude) : '-6.2088'); if (latIn === null) return;
   const lonIn = prompt('Longitude:', st ? String(st.longitude) : '106.8456'); if (lonIn === null) return;
   try { const r = await api('/api/admin/stasiun/ubah', { adminId: state.adminId, stasiunId, nama, lokasi, latitude: latIn, longitude: lonIn }); showToast(r.pesan); await muatSnapshot(); }
@@ -889,9 +914,11 @@ async function aksiTambahCharger() {
   catch (e) { showToast(e.message, true); }
 }
 
-async function aksiUbahCharger(chargerId, jenisLama, tarifLama, status) {
-  const jenis = prompt('Jenis charger:', jenisLama); if (!jenis) return;
-  const tarifPerKwh = prompt('Tarif per kWh (Rp):', tarifLama); if (!tarifPerKwh) return;
+async function aksiUbahCharger(chargerId) {
+  const c = state.data.charger.find(x => x.id === chargerId);
+  const jenis = prompt('Jenis charger:', c ? c.jenis : ''); if (!jenis) return;
+  const tarifPerKwh = prompt('Tarif per kWh (Rp):', c ? String(c.tarifPerKwh) : '2800'); if (!tarifPerKwh) return;
+  const status = c ? c.status : 'OPERASIONAL';
   try { const r = await api('/api/admin/charger/ubah', { adminId: state.adminId, chargerId, jenis, tarifPerKwh, status }); showToast(r.pesan); await muatSnapshot(); }
   catch (e) { showToast(e.message, true); }
 }
